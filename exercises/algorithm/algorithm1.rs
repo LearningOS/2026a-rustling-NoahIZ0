@@ -2,8 +2,6 @@
 	single linked list merge
 	This problem requires you to merge two ordered singly linked lists into one ordered singly linked list
 */
-// I AM NOT DONE
-
 use std::fmt::{self, Display, Formatter};
 use std::ptr::NonNull;
 use std::vec::*;
@@ -70,13 +68,59 @@ impl<T> LinkedList<T> {
         }
     }
 	pub fn merge(list_a:LinkedList<T>,list_b:LinkedList<T>) -> Self
+	where T: Ord,
 	{
-		//TODO
-		Self {
-            length: 0,
-            start: None,
-            end: None,
-        }
+		if list_a.length == 0 {
+			return list_b;
+		}
+		if list_b.length == 0 {
+			return list_a;
+		}
+
+		let mut a = list_a.start;
+		let mut b = list_b.start;
+		let mut head: Option<NonNull<Node<T>>> = None;
+		let mut tail: Option<NonNull<Node<T>>> = None;
+		let mut length = 0u32;
+
+		unsafe {
+			while a.is_some() || b.is_some() {
+				let next_node = match (a, b) {
+					(Some(pa), Some(pb)) => {
+						if (*pa.as_ptr()).val <= (*pb.as_ptr()).val {
+							a = (*pa.as_ptr()).next;
+							pa
+						} else {
+							b = (*pb.as_ptr()).next;
+							pb
+						}
+					}
+					(Some(pa), None) => {
+						a = (*pa.as_ptr()).next;
+						pa
+					}
+					(None, Some(pb)) => {
+						b = (*pb.as_ptr()).next;
+						pb
+					}
+					(None, None) => unreachable!(),
+				};
+
+				(*next_node.as_ptr()).next = None;
+				match tail {
+					Some(t) => (*t.as_ptr()).next = Some(next_node),
+					None => head = Some(next_node),
+				}
+				tail = Some(next_node);
+				length += 1;
+			}
+		}
+
+		LinkedList {
+			length,
+			start: head,
+			end: tail,
+		}
 	}
 }
 

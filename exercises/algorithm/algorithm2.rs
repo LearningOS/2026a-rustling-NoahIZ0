@@ -2,8 +2,6 @@
 	double linked list reverse
 	This problem requires you to reverse a doubly linked list
 */
-// I AM NOT DONE
-
 use std::fmt::{self, Display, Formatter};
 use std::ptr::NonNull;
 use std::vec::*;
@@ -73,7 +71,17 @@ impl<T> LinkedList<T> {
         }
     }
 	pub fn reverse(&mut self){
-		// TODO
+		let mut current = self.start;
+		while let Some(node_ptr) = current {
+			unsafe {
+				let node = node_ptr.as_ptr();
+				let next = (*node).next;
+				(*node).next = (*node).prev;
+				(*node).prev = next;
+				current = next;
+			}
+		}
+		std::mem::swap(&mut self.start, &mut self.end);
 	}
 }
 
@@ -141,8 +149,8 @@ mod tests {
 		}
 	}
 
-	#[test]
-	fn test_reverse_linked_list_2() {
+    #[test]
+    fn test_reverse_linked_list_2() {
 		let mut list = LinkedList::<i32>::new();
 		let original_vec = vec![34,56,78,25,90,10,19,34,21,45];
 		let reverse_vec = vec![45,21,34,19,10,90,25,78,56,34];
